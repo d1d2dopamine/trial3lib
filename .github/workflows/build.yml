@@ -1,0 +1,39 @@
+name: Build library
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      # Seconds, and no Android SDK involved. A geometry rule broken in the
+      # Material shim, a test calling a signature that no longer exists, or a
+      # public name renamed without updating the recorded surface: all three are
+      # cheaper to catch here than after a Gradle build.
+      - name: Design checks
+        run: |
+          python3 tools/check-design.py
+          python3 tools/check-tests.py
+          python3 tools/dump-api.py --check
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Unit tests
+        run: gradle :trial3lib:testReleaseUnitTest --no-daemon --stacktrace
+
+      - name: Build AAR
+        run: gradle :trial3lib:assembleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial3lib-aar
+          path: trial3lib/build/outputs/aar/trial3lib-release.aar
+          if-no-files-found: error
