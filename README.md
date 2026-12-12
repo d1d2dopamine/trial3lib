@@ -90,6 +90,8 @@ The `dev.trial3lib.ui.compat` package offers familiar names such as `Text`, `Car
 
 ## Development
 
+For the source map and quick checks, see [the project guide](AGENTS.md).
+
 Run the source checks without the Android SDK:
 
 ```sh
